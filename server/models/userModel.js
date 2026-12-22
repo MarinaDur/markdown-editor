@@ -35,8 +35,9 @@ const userSchema = new Schema({
   passwordConfirm: {
     type: String,
     required: [true, 'Confirm password is a required field'],
-    validator: {
-      function(val) {
+    // Mongoose only runs this under `validate` (it was `validator`, so mismatched passwords were accepted)
+    validate: {
+      validator: function (val) {
         return val === this.password
       },
       message: 'Passwords are not the same',
@@ -55,13 +56,12 @@ userSchema.pre('save', function (next) {
   next()
 })
 
-//Hash the password before saving document
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next()
+//Hash the password before saving document (async hook: Mongoose waits for the promise, no next needed)
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return
 
   this.password = await bcrypt.hash(this.password, 12)
   this.passwordConfirm = undefined
-  next
 })
 
 //Check if the password correct
