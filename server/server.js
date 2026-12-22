@@ -7,7 +7,8 @@ dotenv.config({ path: './config.env' })
 // const password = encodeURIComponent();
 // console.log(password);
 
-mongoose.set('debug', true)
+// Query logging prints user data (emails, password hashes), so only in development
+mongoose.set('debug', process.env.NODE_ENV === 'development')
 //////////CONNECT TO DB/////////////
 const DB = process.env.DATABASE
 // const DB = process.env.DATABASE.replace(
@@ -15,7 +16,7 @@ const DB = process.env.DATABASE
 //   process.env.ENCODED_PASSWORD
 // );
 
-console.log(DB)
+// Never log DB: the connection string contains the database password.
 
 mongoose
   .connect(DB)
